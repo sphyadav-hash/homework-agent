@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install packages
-        run: pip install -U anthropic pymupdf google-api-python-client google-auth google-auth-oauthlib pandas openpyxl pillow
+        run: pip install -U anthropic pymupdf google-api-python-client google-auth google-auth-oauthlib pandas openpyxl pillow gTTS
       - name: Get GitHub token
         run: |
           curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
