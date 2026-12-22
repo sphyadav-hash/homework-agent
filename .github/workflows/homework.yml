@@ -2,20 +2,21 @@ name: Homework Agent
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "*/30 11-16 * * *"  # about 4:30 pm to 10 pm India time
+
+concurrency:
+  group: homework-agent
 
 permissions:
-  id-token: write
   contents: read
 
 jobs:
   homework:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
-      ANTHROPIC_FEDERATION_RULE_ID: fdrl_01QgJc7kBGYHN7n73VRnH6S5
-      ANTHROPIC_ORGANIZATION_ID: 921ec541-2173-4715-a0ea-606dc32d0599
-      ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01GjzEKxKSJwY8HZaRfaJPyi
-      ANTHROPIC_WORKSPACE_ID: wrkspc_01A9j8ibmARKops8fAPy7YqN
-      ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-jwt
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
       GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
       GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
@@ -24,12 +25,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install ffmpeg and fonts
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu
       - name: Install packages
         run: pip install -U anthropic pymupdf google-api-python-client google-auth google-auth-oauthlib pandas openpyxl pillow gTTS
-      - name: Get GitHub token
-        run: |
-          curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
-            | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
       - name: Run agent
         run: python homework_agent.py
