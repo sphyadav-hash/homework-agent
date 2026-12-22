@@ -1,0 +1,20 @@
+name: Claude
+on:
+  issue_comment:
+    types: [created]
+jobs:
+  claude:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write   # required for service account login
+    steps:
+      - uses: actions/checkout@v5
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_federation_rule_id: fdrl_XXXX
+          anthropic_organization_id: YOUR-ORG-ID
+          anthropic_service_account_id: svac_XXXX
