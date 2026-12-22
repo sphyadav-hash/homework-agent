@@ -24,10 +24,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -U anthropic google-api-python-client google-auth
+      - name: Install packages
+        run: pip install -U anthropic pymupdf google-api-python-client google-auth google-auth-oauthlib pandas openpyxl pillow
       - name: Get GitHub token
         run: |
           curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
             | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
-      - run: python homework_agent.py
+      - name: Run agent
+        run: python homework_agent.py
