@@ -1,0 +1,31 @@
+name:test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_FEDERATION_RULE_ID: fdrl_01QgJc7kBGYHN7n73VRnH6S5
+      ANTHROPIC_ORGANIZATION_ID: PASTE_ORG_ID
+      ANTHROPIC_SERVICE_ACCOUNT_ID: PASTE_SVAC_ID
+      ANTHROPIC_WORKSPACE_ID: PASTE_WRKSPC_ID
+      ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-jwt
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -U anthropic
+      - name: Get GitHub token
+        run: |
+          curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+            | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+      - name: Test Claude
+        run: |
+          python -c 'import anthropic; r = anthropic.Anthropic().messages.create(model="claude-haiku-5-5", max_tokens=200, messages=[{"role": "user", "content": "Say: connection OK"}]); print([b.text for b in r.content if b.type == "text"])'
