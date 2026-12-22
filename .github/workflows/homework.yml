@@ -1,24 +1,33 @@
-name: homework-agent
+name: Homework Agent
+
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "*/30 11-16 * * *"  # UTC; about 4:30 pm to 10 pm India time
-concurrency:
-  group: homework-agent
+
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
-  run:
+  homework:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    env:
+      ANTHROPIC_FEDERATION_RULE_ID: fdrl_01QgJc7kBGYHN7n73VRnH6S5
+      ANTHROPIC_ORGANIZATION_ID: PASTE_ORG_ID
+      ANTHROPIC_SERVICE_ACCOUNT_ID: PASTE_SVAC_ID
+      ANTHROPIC_WORKSPACE_ID: PASTE_WRKSPC_ID
+      ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-jwt
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu
-      - run: pip install anthropic pymupdf pillow gtts google-api-python-client google-auth
+      - run: pip install -U anthropic google-api-python-client google-auth
+      - name: Get GitHub token
+        run: |
+          curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+            | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
       - run: python homework_agent.py
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
