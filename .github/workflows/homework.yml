@@ -3,7 +3,7 @@ name: Homework Agent
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/30 11-16 * * *"  # about 4:30 pm to 10 pm India time
+   # - cron: "*/30 11-16 * * *"  # about 4:30 pm to 10 pm India time
 
 concurrency:
   group: homework-agent
